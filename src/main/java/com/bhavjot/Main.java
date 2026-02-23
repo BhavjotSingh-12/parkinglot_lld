@@ -1,17 +1,37 @@
 package com.bhavjot;
 
+import com.bhavjot.factory.VehicleFactory;
+import com.bhavjot.models.ParkingLot;
+import com.bhavjot.models.ParkingSlot;
+import com.bhavjot.models.Ticket;
+import com.bhavjot.models.Vehicle;
+import com.bhavjot.services.ParkingLotService;
+import com.bhavjot.services.TicketService;
+
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        VehicleFactory factory= new VehicleFactory();
+        Vehicle vehicle=factory.getVehicle("UP01AM2025","Car");
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+        ParkingLot parkingLot=new ParkingLot(100);
+        TicketService ticketService=new TicketService();
+        ParkingLotService parkingLotService=new ParkingLotService(parkingLot,ticketService) ;
+
+        ParkingSlot slot=parkingLotService.assignParking(vehicle);
+        System.out.println(slot);
+        System.out.println("Vehicle parked at slot: " + slot.getSlotId());
+
+        Ticket ticket=ticketService.generateTicket(vehicle, slot.getSlotId());
+
+        System.out.println(ticket);
+
+        double amount = parkingLotService.unPark(ticket.getTicketId());
+
+        System.out.println(ticket);
+
+        System.out.println("Final Amount to Pay: " + amount);
+
     }
 }
